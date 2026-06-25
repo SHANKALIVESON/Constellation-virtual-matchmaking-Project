@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Constellation — Matchmaking, Mapped</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+        
+    
+</head>
+<body>
+
+<nav>
+    <div class="wrap">
+        <a class="you" href="index.html"><div class="logo">✦<span>Constellation</span><span class="dot">.</span></div></a>
+        <div class="navlinks">
+            <a href="#sync">Sync data</a>
+            <a href="#people">Participants</a>
+            <a href="#matches">Matches</a>
+            <a href="#how">How it works</a>
+        </div>
+        <button class="navcta" onclick="document.getElementById('sync').scrollIntoView({behavior:'smooth'})">Get started</button>
+    </div>
+</nav>
+
+<header class="hero">
+    <canvas id="sky"></canvas>
+    <div class="wrap">
+        <div class="eyebrow" style="justify-content:center">Matchmaking, mapped</div>
+        <h1 class="display">Every connection<br>has its own <em>constellation.</em></h1>
+        <p class="sub">Pull respondents straight from your Google Form, and let the compatibility engine chart shared interests, goals, and values into a map of who actually belongs together — with the reasoning shown, not hidden.</p>
+        <div class="hero-actions">
+            <button class="btn btn-primary" onclick="document.getElementById('sync').scrollIntoView({behavior:'smooth'})">Sync responses</button>
+            <button class="btn btn-ghost" id="demoBtn">Load demo data</button>
+        </div>
+        <div class="stat-row">
+            <div class="stat"><b id="statPeople">0</b><span>Participants</span></div>
+            <div class="stat"><b id="statPairs">0</b><span>Pairs scored</span></div>
+            <div class="stat"><b id="statTop">—</b><span>Top compatibility</span></div>
+        </div>
+    </div>
+</header>
+
+<section id="sync">
+    <div class="wrap">
+        <div class="section-head">
+            <div class="eyebrow">Step one</div>
+            <h2>Bring in your form responses</h2>
+            <p>Your Google Form writes every submission to a linked Sheet. Publish that sheet as CSV and Constellation will read it live — no spreadsheet exports, no copy-pasting.</p>
+        </div>
+        <div class="panel">
+            <div class="sync-grid">
+                <div>
+                    <label class="field-label">Published Google Sheet CSV link</label>
+                    <div class="input-row">
+                        <input type="text" id="csvUrl" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv">
+                        <button class="btn btn-primary" id="syncBtn">Sync</button>
+                    </div>
+                    <div class="status-line" id="syncStatus"></div>
+                    <div class="howto">
+                        In the response Sheet: <code>File → Share → Publish to web</code>, choose this sheet, format <code>CSV</code>, then paste the link above. Expected columns: <code>Name, Age, Gender, Interested In, Location, Interests, Relationship Goal, Bio</code> — extra columns are ignored, and matching column names are detected automatically regardless of order.
+                    </div>
+                </div>
+                <div class="source-card">
+                    <h4>No live sheet handy?</h4>
+                    <p>Load a sample set of respondents shaped like your form so you can demo the matching engine end to end right now.</p>
+                    <button class="btn btn-ghost" id="demoBtn2">Load demo data</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="people">
+    <div class="wrap">
+        <div class="section-head">
+            <div class="eyebrow">Step two</div>
+            <h2>Participants</h2>
+            <p>Everyone currently loaded from your form data, ready to be scored against one another.</p>
+        </div>
+        <div id="peopleGrid" class="grid-people"></div>
+        <div id="peopleEmpty" class="empty-state">
+            <h4>No respondents yet</h4>
+            <p>Sync your form's published CSV above, or load demo data to preview the engine.</p>
+        </div>
+    </div>
+</section>
+
+<section id="matches">
+    <div class="wrap">
+        <div class="section-head">
+            <div class="eyebrow">Step three</div>
+            <h2>Suggested matches</h2>
+            <p>For each person, the three highest-scoring candidates — ranked by shared interests, goal alignment, age proximity, location, and stated preference. Click any row to see the full reasoning.</p>
+        </div>
+        <div style="margin-bottom:24px;">
+            <button class="btn btn-primary" id="runBtn">Run matchmaking</button>
+        </div>
+        <div id="matchesWrap"></div>
+        <div id="matchesEmpty" class="empty-state">
+            <h4>Nothing scored yet</h4>
+            <p>Load participants, then press “Run matchmaking” to chart compatibility.</p>
+        </div>
+    </div>
+</section>
+
+<section id="how">
+    <div class="wrap">
+        <div class="section-head">
+            <div class="eyebrow">The reasoning engine</div>
+            <h2>How a score actually gets built</h2>
+            <p>Every score is explainable — broken into the same five weighted signals a thoughtful matchmaker would use.</p>
+        </div>
+        <div class="steps">
+            <div class="step"><div class="num">①</div><h4>Shared interests</h4><p>Overlap between each person's stated interests, weighted by rarity — two people who both list "ceramics" count for more than two who both list "music."</p></div>
+            <div class="step"><div class="num">②</div><h4>Goal alignment</h4><p>Whether stated relationship goals point the same direction — casual, serious, or open — penalising mismatched intent heavily.</p></div>
+            <div class="step"><div class="num">③</div><h4>Preference fit</h4><p>Each person's stated gender preference is checked against the other's gender, in both directions, before any other score counts.</p></div>
+            <div class="step"><div class="num">④</div><h4>Age proximity</h4><p>A smooth decay curve rather than a hard cutoff — a two-year gap barely registers, a fifteen-year gap does.</p></div>
+            <div class="step"><div class="num">⑤</div><h4>Locality</h4><p>Shared city or region nudges the score up; it's a bonus signal, never a blocker, since long-distance matches can still be shown.</p></div>
+        </div>
+    </div>
+</section>
+
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+        <button class="modal-close" id="modalClose">✕</button>
+        <div id="modalBody"></div>
+    </div>
+</div>
+
+<footer>
+    <div class="eyebrow">Constellation</div>
+    <div>Built by Tele.</div>
+</footer>
+
+<script src="index.js"></script>
+</body>
+</html>
